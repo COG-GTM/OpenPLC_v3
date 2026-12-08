@@ -58,4 +58,18 @@ docker run -it --rm --privileged -p 8080:8080 openplc:v3
 ```
 
 ### EtherCAT capability
-To build with EtherCAT capability try `./install.sh linux ethercat` for more information see `utils/ethercat_src`
+EtherCAT support comes from the `utils/ethercat_src` git submodule, which links against the [IgH EtherCAT master](https://gitlab.com/etherlab.org/ethercat). The installer does not fetch or build either of them, so do these steps before running it:
+
+1. Fetch the submodules. A plain `git clone` leaves `utils/ethercat_src` empty, and the install then stops at `[EtherCAT]` with `./install.sh: No such file or directory` and `OpenPLC was NOT installed!`:
+   ```bash
+   git submodule update --init --recursive utils/ethercat_src
+   ```
+2. Install the libxml2 headers (`sudo apt-get install libxml2-dev` on Debian/Ubuntu); `./install.sh linux` does not install them.
+3. Build and install the IgH EtherCAT master from `utils/ethercat_src/external/ethercat` (it provides the `ecrt.h` header and `libethercat` the build needs) and configure it for your network adapter, as described in [`utils/ethercat_src/README.md`](https://github.com/r2k-in-the-vortex/ethercat_src#setup-instructions).
+
+Then build OpenPLC with EtherCAT:
+```bash
+./install.sh linux ethercat
+```
+
+The EtherCAT options are in `utils/ethercat_src/build/ethercat.cfg`, next to the slave configuration `master_config.xml`. If a step fails, the installer prints `OpenPLC was NOT installed!` but still exits with status 0, so check the end of `install_log.txt`.
