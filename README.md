@@ -76,6 +76,6 @@ Then build OpenPLC with EtherCAT:
 ./install.sh linux ethercat
 ```
 
-The runtime reads `utils/ethercat_src/build/ethercat.cfg`, which the install creates from a default. Before using real hardware, set `xmlfilename` in it to the absolute path of your slave configuration (from `sudo ethercat xml`, for example saved over `utils/ethercat_src/build/master_config.xml`) and set `configonly=0`; the default `configonly=1` only reads the configuration and does not access the device.
+The runtime reads `utils/ethercat_src/build/ethercat.cfg`, which the install creates from a default. Before using real hardware, set `xmlfilename` in it to the absolute path of your slave configuration (from `sudo ethercat xml`, for example saved over `utils/ethercat_src/build/master_config.xml`; with a single slave, wrap that output in `<EtherCATInfoList>` ... `</EtherCATInfoList>`, because the runtime only accepts that root element) and set `configonly=0`; the default `configonly=1` only reads the configuration and does not access the device.
 
 The installer exits with status 0 even when the install fails, so check that `install_log.txt` ends with `Compilation finished successfully!`.
