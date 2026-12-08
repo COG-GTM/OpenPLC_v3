@@ -58,4 +58,24 @@ docker run -it --rm --privileged -p 8080:8080 openplc:v3
 ```
 
 ### EtherCAT capability
-To build with EtherCAT capability try `./install.sh linux ethercat` for more information see `utils/ethercat_src`
+EtherCAT support comes from the `utils/ethercat_src` git submodule, which links against the [IgH EtherCAT master](https://gitlab.com/etherlab.org/ethercat). `./install.sh linux ethercat` builds `utils/ethercat_src`, but it does not fetch the submodule or build the IgH master, so do these steps first:
+
+1. Fetch the submodules at the revisions this repository pins. A plain `git clone` leaves `utils/ethercat_src` empty, and the install then stops at `[EtherCAT]` with `./install.sh: No such file or directory`:
+   ```bash
+   git submodule update --init --recursive utils/ethercat_src
+   ```
+2. Install the build tools and the libxml2 headers (Debian/Ubuntu shown). The installer installs the build tools itself, but only when it runs, after step 3 needs them; it never installs `libxml2-dev`:
+   ```bash
+   sudo apt-get update
+   sudo apt-get install -y build-essential autoconf automake libtool pkg-config cmake libxml2-dev
+   ```
+3. Build, install and configure the IgH EtherCAT master from `utils/ethercat_src/external/ethercat` (it provides the `ecrt.h` header and `libethercat` the build needs), following the IgH part of the [`ethercat_src` setup instructions at the pinned revision](https://github.com/r2k-in-the-vortex/ethercat_src/blob/f9c636d01327f1800750fcd5917fd81cc23aaa25/README.md#setup-instructions). Skip its `git clone` and `git submodule` commands, since step 1 already fetched the pinned revisions.
+
+Then build OpenPLC with EtherCAT:
+```bash
+./install.sh linux ethercat
+```
+
+The runtime reads `utils/ethercat_src/build/ethercat.cfg`, which the install creates from a default. Before using real hardware, set `xmlfilename` in it to the absolute path of your slave configuration (from `sudo ethercat xml`, for example saved over `utils/ethercat_src/build/master_config.xml`; with a single slave, wrap that output in `<EtherCATInfoList>` ... `</EtherCATInfoList>`, because the runtime only accepts that root element) and set `configonly=0`; the default `configonly=1` only reads the configuration and does not access the device.
+
+The installer exits with status 0 even when the install fails, so check that `install_log.txt` ends with `Compilation finished successfully!`.
